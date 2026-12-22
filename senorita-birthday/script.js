@@ -16,8 +16,8 @@ import * as THREE from './vendor/three.module.js';
 /* ============================== 1. CONFIG ============================== */
 
 const CONFIG = {
-  photo: 'assets/birthday-photo.jpg',          // replace this file to change the picture
-  music: 'assets/background-music.mp3',        // optional – the sound button only appears if this file exists
+  photo: './assets/birthday-photo.jpg',          // replace this file to change the picture
+  music: './assets/background-music.mp3',        // optional – the sound button only appears if this file exists
   musicVolume: 0.55,
   timing: {                                    // seconds
     dustIn: 2.2,
