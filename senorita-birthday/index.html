@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100D19">
+  <title>Senorita — A Birthday Surprise</title>
+  <meta name="description" content="A cinematic birthday surprise made of a thousand tiny lights.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+
+  <!-- Layer stack: WebGL scene (bg + 3D particles) → floating glyphs → content → 2D FX (confetti / sparks) -->
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="floaters" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="bar bar-top" aria-hidden="true"></div>
+  <div class="bar bar-bottom" aria-hidden="true"></div>
+
+  <button id="sound" class="sound" type="button" aria-pressed="false" aria-label="Turn music on" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5H4z"/>
+      <path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.6a7.6 7.6 0 0 1 0 10.8"/>
+      <path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/>
+    </svg>
+  </button>
+
+  <main id="experience">
+
+    <!-- ============ SCENE 1 + 2 + 3: intro → particle photograph → greeting ============ -->
+    <section id="hero" class="scene" aria-label="Birthday greeting">
+
+      <div id="intro" class="intro">
+        <h1 id="introText" class="intro-text">Something special is waiting for you...</h1>
+        <button id="openBtn" class="btn" type="button" disabled>Open Your Surprise ✨</button>
+      </div>
+
+      <!-- Shown only if WebGL is unavailable -->
+      <img id="photoFallback" class="photo-fallback" alt="Senorita" hidden>
+
+      <div id="greeting" class="greeting">
+        <h2 id="greetTitle" class="greet-title">
+          <span class="line l1">Happy Birthday to You,</span>
+          <span class="line l2"><span class="name">Senorita!</span> <span class="heart">❤️</span></span>
+        </h2>
+      </div>
+
+      <div id="heroHint" class="scroll-hint" aria-hidden="true"><span>Scroll</span><i></i></div>
+    </section>
+
+    <!-- ============ SCENE 4: messages (scroll-driven, one at a time) ============ -->
+    <section id="story" class="story" aria-label="Messages for you">
+      <div class="story-sticky">
+        <div class="cards">
+          <article class="msg-card"><p>Today is not just another day. It's a celebration of someone truly special.</p></article>
+          <article class="msg-card"><p>May your life always be filled with happiness, endless opportunities, beautiful memories, and countless reasons to smile.</p></article>
+          <article class="msg-card"><p>Keep shining, keep smiling, and never stop being the wonderful person you are.</p></article>
+          <article class="msg-card"><p>May every new chapter of your life bring something more beautiful than the last.</p></article>
+          <article class="msg-card"><p>You deserve all the happiness, success, peace, and beautiful moments this world has to offer.</p></article>
+          <article class="msg-card"><p>And most importantly, never forget how special you are. ❤️</p></article>
+        </div>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 5: cake ============ -->
+    <section id="cake" class="cake-section" aria-label="Make a wish">
+      <div class="cake-wrap">
+        <div class="cake-stage">
+          <div class="cake-halo" aria-hidden="true"></div>
+          <svg id="cakeSvg" class="cake-svg" viewBox="0 0 400 420" role="img" aria-label="An elegant three-tier birthday cake with three lit candles">
+            <defs>
+              <linearGradient id="gPlate" x1="0" x2="1">
+                <stop offset="0" stop-color="#8d7240"/><stop offset=".25" stop-color="#e9d2a0"/>
+                <stop offset=".5" stop-color="#fff0cf"/><stop offset=".75" stop-color="#e2c78f"/><stop offset="1" stop-color="#85693a"/>
+              </linearGradient>
+              <linearGradient id="gB1" x1="0" x2="1">
+                <stop offset="0" stop-color="#6a4fa6"/><stop offset=".2" stop-color="#a68fe0"/>
+                <stop offset=".45" stop-color="#d9cbfb"/><stop offset=".75" stop-color="#b09ae8"/><stop offset="1" stop-color="#5d4397"/>
+              </linearGradient>
+              <linearGradient id="gB2" x1="0" x2="1">
+                <stop offset="0" stop-color="#b56f8d"/><stop offset=".2" stop-color="#e394b3"/>
+                <stop offset=".45" stop-color="#f8cadb"/><stop offset=".75" stop-color="#e596b5"/><stop offset="1" stop-color="#a5617f"/>
+              </linearGradient>
+              <linearGradient id="gB3" x1="0" x2="1">
+                <stop offset="0" stop-color="#ad9058"/><stop offset=".2" stop-color="#dcc088"/>
+                <stop offset=".45" stop-color="#f8e9c8"/><stop offset=".75" stop-color="#ddc189"/><stop offset="1" stop-color="#9c8049"/>
+              </linearGradient>
+              <radialGradient id="gTop" cx=".5" cy=".45" r=".65">
+                <stop offset="0" stop-color="#fffafc"/><stop offset="1" stop-color="#f1d3e2"/>
+              </radialGradient>
+              <linearGradient id="gCandle" x1="0" x2="1">
+                <stop offset="0" stop-color="#e3b9cd"/><stop offset=".5" stop-color="#fff6fa"/><stop offset="1" stop-color="#d4a2ba"/>
+              </linearGradient>
+              <radialGradient id="gFlame" cx=".5" cy=".72" r=".7">
+                <stop offset="0" stop-color="#fffbe8"/><stop offset=".35" stop-color="#ffe08a"/>
+                <stop offset=".75" stop-color="#ff9d3c" stop-opacity=".95"/><stop offset="1" stop-color="#ff6a2a" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="gGlow">
+                <stop offset="0" stop-color="#ffd98a" stop-opacity=".75"/><stop offset=".5" stop-color="#ffc16a" stop-opacity=".22"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="gPearl" cx=".35" cy=".3" r=".85">
+                <stop offset="0" stop-color="#fffaf0"/><stop offset=".5" stop-color="#e9d2a0"/><stop offset="1" stop-color="#a98c52"/>
+              </radialGradient>
+              <filter id="fBlur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+            </defs>
+
+            <ellipse cx="200" cy="360" rx="172" ry="22" fill="#000" opacity=".5" filter="url(#fBlur)"/>
+
+            <!-- plate -->
+            <ellipse cx="200" cy="347" rx="176" ry="36" fill="#6f5630"/>
+            <ellipse cx="200" cy="339" rx="176" ry="36" fill="url(#gPlate)"/>
+            <ellipse cx="200" cy="339" rx="150" ry="29" fill="none" stroke="#fff0cf" stroke-opacity=".35"/>
+
+            <!-- tier 1 -->
+            <path d="M70 255V330A130 26 0 0 0 330 330V255Z" fill="url(#gB1)"/>
+            <g id="deco1"></g>
+            <ellipse cx="200" cy="255" rx="130" ry="26" fill="url(#gTop)"/>
+            <!-- tier 2 -->
+            <path d="M104 190V255A96 19 0 0 0 296 255V190Z" fill="url(#gB2)"/>
+            <g id="deco2"></g>
+            <ellipse cx="200" cy="190" rx="96" ry="19" fill="url(#gTop)"/>
+            <!-- tier 3 -->
+            <path d="M136 135V190A64 13 0 0 0 264 190V135Z" fill="url(#gB3)"/>
+            <g id="deco3"></g>
+            <ellipse cx="200" cy="135" rx="64" ry="13" fill="url(#gTop)"/>
+
+            <g id="candles"></g>
+          </svg>
+        </div>
+
+        <button id="wishBtn" class="btn" type="button">Make a Wish ✨</button>
+        <p id="wishText" class="wish-text" aria-live="polite">May the year ahead surprise you in the loveliest ways. ✨</p>
+        <div id="cakeHint" class="scroll-hint inline" aria-hidden="true"><span>Scroll</span><i></i></div>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 6: finale ============ -->
+    <section id="finale" class="finale" aria-label="Final celebration">
+      <div class="finale-inner">
+        <h2 id="finaleTitle" class="finale-title">Once again, Happy Birthday, <span class="nowrap">Senorita! <span class="heart">❤️</span></span></h2>
+        <p id="finaleSub" class="finale-sub fade-line">May your journey ahead be as beautiful as the dreams you carry.</p>
+        <p id="finaleSign" class="finale-sign fade-line">Made with lots of wishes and a little creativity. ✨</p>
+        <button id="replayBtn" class="btn fade-line" type="button">Replay Your Surprise ↻</button>
+      </div>
+    </section>
+  </main>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="curtain" class="curtain" aria-hidden="true"></div>
+  <div id="notice" class="notice" role="alert" hidden></div>
+
+  <noscript><div class="notice" style="display:block">This birthday surprise needs JavaScript. Please enable it and reload.</div></noscript>
+
+  <!-- Friendly hint if the page is opened straight from disk (ES modules + canvas sampling need a local server). -->
+  <script>
+    if (location.protocol === 'file:') {
+      var n = document.getElementById('notice');
+      n.hidden = false;
+      n.innerHTML = 'Please start a tiny local server so the particles can read the photograph:<br><code>python3 -m http.server 8000</code> &nbsp;then open <code>http://localhost:8000</code>. See README.md.';
+    }
+  </script>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
